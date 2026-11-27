@@ -69,10 +69,14 @@ interface CharacterStore {
   // Armor / proficiencies
   toggleArmorTraining: (t: ArmorType) => void
 
-  // Heroic inspiration + Jack of All Trades + Alert feat
+  // Heroic inspiration + Jack of All Trades + Alert feat + Lucky feat + Arcane Recovery
   toggleHeroicInspiration: () => void
   toggleJackOfAllTrades: () => void
   toggleAlertFeat: () => void
+  toggleLuckyFeat: () => void
+  setLuckyPointsUsed: (n: number) => void
+  toggleArcaneRecovery: () => void
+  toggleArcaneRecoveryUsed: () => void
 
   // Spell prepared/spellbook toggle
   toggleSpellPrepared: (id: string) => void
@@ -328,6 +332,40 @@ export const useCharacter = create<CharacterStore>()(
           },
         })),
 
+      toggleLuckyFeat: () =>
+        set((state) => ({
+          sheet: {
+            ...state.sheet,
+            luckyFeat: !state.sheet.luckyFeat,
+            luckyPointsUsed: 0,
+          },
+        })),
+
+      setLuckyPointsUsed: (n) =>
+        set((state) => ({
+          sheet: {
+            ...state.sheet,
+            luckyPointsUsed: Math.max(0, n),
+          },
+        })),
+
+      toggleArcaneRecovery: () =>
+        set((state) => ({
+          sheet: {
+            ...state.sheet,
+            arcaneRecovery: !state.sheet.arcaneRecovery,
+            arcaneRecoveryUsed: false,
+          },
+        })),
+
+      toggleArcaneRecoveryUsed: () =>
+        set((state) => ({
+          sheet: {
+            ...state.sheet,
+            arcaneRecoveryUsed: !state.sheet.arcaneRecoveryUsed,
+          },
+        })),
+
       toggleSpellPrepared: (id) =>
         set((state) => ({
           sheet: {
@@ -349,7 +387,7 @@ export const useCharacter = create<CharacterStore>()(
       setSavedId: (id) => set({ savedCharId: id }),
     }),
     {
-      name: 'dnd-character-sheet-v10',
+      name: 'dnd-character-sheet-v11',
       partialize: (s) => ({ sheet: s.sheet, savedCharId: s.savedCharId }),
     }
   )

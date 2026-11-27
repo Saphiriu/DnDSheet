@@ -60,8 +60,9 @@ export interface CharacterSheet {
   xp: number | ''
 
   // Armor / HP
-  armorClass: string
-  shield: string // armor bonus from shield
+  baseAC: string // base AC from armor (e.g. "11" for studded leather, "10" for none)
+  shieldEquipped: boolean // +2 AC when equipped
+  armorType: string // 'none' | 'light' | 'medium' | 'heavy' — determines dex cap
   hpTemp: string
   hpCurrent: string
   hpMax: string
@@ -101,6 +102,10 @@ export interface CharacterSheet {
   heroicInsppiration: boolean
   jackOfAllTrades: boolean // Bard level-2 feature: adds flat +1 to non-proficient ability checks
   alertFeat: boolean // Alert feat: adds PB to initiative
+  luckyFeat: boolean // Lucky feat: grants Luck Points equal to PB, spent on re-rolls
+  luckyPointsUsed: number // how many Luck Points have been spent since last long rest
+  arcaneRecovery: boolean // Wizard level-1 feature: recover spell slots on short rest
+  arcaneRecoveryUsed: boolean // whether Arcane Recovery has been used since last long rest
 
   // Spellcasting — spellcasting ability is chosen; modifier / save DC / attack
   // bonus are all auto-derived at render time.
@@ -137,8 +142,9 @@ export function defaultCharacter(): CharacterSheet {
     level: 2,
     xp: 700,
 
-    armorClass: '13',
-    shield: '',
+    baseAC: '11',
+    shieldEquipped: false,
+    armorType: 'light',
     hpTemp: '',
     hpCurrent: '16',
     hpMax: '16',
@@ -201,6 +207,10 @@ export function defaultCharacter(): CharacterSheet {
     heroicInspiration: true,
     jackOfAllTrades: false,
     alertFeat: true,
+    luckyFeat: true,
+    luckyPointsUsed: 0,
+    arcaneRecovery: true,
+    arcaneRecoveryUsed: false,
 
     spellcastingAbility: 'Intelligence',
     spellSlots: [
@@ -394,8 +404,9 @@ export function blankCharacter(): CharacterSheet {
     subclass: '',
     level: 1,
     xp: 0,
-    armorClass: '',
-    shield: '',
+    baseAC: '',
+    shieldEquipped: false,
+    armorType: 'none',
     hpTemp: '',
     hpCurrent: '',
     hpMax: '',
@@ -421,6 +432,10 @@ export function blankCharacter(): CharacterSheet {
     heroicInspiration: false,
     jackOfAllTrades: false,
     alertFeat: false,
+    luckyFeat: false,
+    luckyPointsUsed: 0,
+    arcaneRecovery: false,
+    arcaneRecoveryUsed: false,
     spellcastingAbility: '',
     spellSlots: [
       { total: 2, expended: 0 }, { total: 0, expended: 0 }, { total: 0, expended: 0 },

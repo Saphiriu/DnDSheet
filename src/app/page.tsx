@@ -11,6 +11,8 @@ import { ProficienciesRow } from '@/components/dnd/proficiencies-row'
 import { SpellcastingHeader } from '@/components/dnd/spellcasting-header'
 import { SpellsTable } from '@/components/dnd/spells-table'
 import { CharacterSidebar } from '@/components/dnd/character-sidebar'
+import { TogglesPage } from '@/components/dnd/toggles-page'
+import { LuckyTracker, ArcaneRecoveryTracker } from '@/components/dnd/feature-trackers'
 import { useCharacter } from '@/store/character-store'
 
 export default function Home() {
@@ -65,6 +67,13 @@ export default function Home() {
               >
                 Page 3 · Miscellaneous
               </TabsTrigger>
+              <TabsTrigger
+                value="page4"
+                className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-[var(--blood)] rounded-none"
+                style={{ color: 'var(--ink)' }}
+              >
+                Page 4 · Toggles
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="page1" className="mt-2 focus-visible:outline-none">
@@ -75,6 +84,9 @@ export default function Home() {
             </TabsContent>
             <TabsContent value="page3" className="mt-2 focus-visible:outline-none">
               <Page3 />
+            </TabsContent>
+            <TabsContent value="page4" className="mt-2 focus-visible:outline-none">
+              <Page4 />
             </TabsContent>
           </Tabs>
 
@@ -111,6 +123,9 @@ function Page1() {
     <div className="flex flex-col gap-2">
       <CombatHeader />
       <StatsBar />
+      {/* Lucky / Arcane Recovery trackers only show if the feature is toggled on */}
+      <LuckyTracker />
+      <ArcaneRecoveryTracker />
       <div className="grid grid-cols-1 md:grid-cols-[minmax(420px,40%)_1fr] gap-2">
         <AbilityGrid />
         <FeaturesColumn />
@@ -129,6 +144,10 @@ function Page2() {
       <SpellsTable />
     </div>
   )
+}
+
+function Page4() {
+  return <TogglesPage />
 }
 
 function Page3() {

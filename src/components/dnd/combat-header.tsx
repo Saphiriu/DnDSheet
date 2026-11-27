@@ -1,6 +1,7 @@
 'use client'
 
 import { useCharacter } from '@/store/character-store'
+import { abilityModifier, signed } from '@/lib/dnd'
 
 /**
  * Top header row of page 1: Character Name, Background/Class/Species/Subclass,
@@ -17,7 +18,7 @@ export function CombatHeader() {
     <div className="sheet-panel p-3">
       <div className="grid grid-cols-12 gap-2">
         {/* Character name + identity line */}
-        <div className="col-span-12 md:col-span-5 flex flex-col">
+        <div className="col-span-12 md:col-span-4 flex flex-col">
           <div className="sheet-label text-left mb-1" style={{ color: 'var(--ink)' }}>
             CHARACTER NAME
           </div>
@@ -85,27 +86,89 @@ export function CombatHeader() {
           />
         </div>
 
-        {/* Armor Class (shield) */}
-        <div className="col-span-6 md:col-span-2 flex flex-col items-center">
+        {/* Armor Class — reworked.
+            User inputs Base AC (from armor), selects armor type (determines
+            max dex bonus), and toggles shield on/off (+2 AC).
+            Calculated AC = baseAC + dexBonus(capped) + shield(2 if equipped).
+            Armor type selector + shield toggle sit next to the AC shield. */}
+        <div className="col-span-12 md:col-span-3 flex flex-col items-center">
           <div className="sheet-label">ARMOR CLASS</div>
-          <div className="sheet-shield w-20 h-24 flex flex-col items-center justify-start pt-1.5">
-            <input
-              type="text"
-              value={sheet.armorClass}
-              onChange={(e) => setField('armorClass', e.target.value)}
-              className="w-12 bg-transparent border-0 outline-none text-2xl font-extrabold text-center"
-              style={{ color: 'var(--ink)' }}
-              aria-label="Armor Class"
-            />
-            <div className="sheet-label mt-0.5">SHIELD</div>
-            <input
-              type="text"
-              value={sheet.shield}
-              onChange={(e) => setField('shield', e.target.value)}
-              className="w-10 bg-transparent border-0 border-b outline-none text-center text-xs"
-              style={{ borderColor: 'var(--rule)', color: 'var(--ink-soft)' }}
-              aria-label="Shield bonus"
-            />
+          <div className="flex items-start gap-2">
+            {/* AC shield with calculated value + base input */}
+            <div className="sheet-shield w-20 h-24 flex flex-col items-center justify-start pt-1.5">
+              <div
+                className="text-2xl font-extrabold text-center"
+                style={{ color: 'var(--ink)' }}
+                aria-label="Calculated Armor Class"
+                title={(() => {
+                  const base = parseInt(sheet.baseAC, 10)
+                  const baseNum = Number.isNaN(base) ? 10 : base
+                  const dexScore = typeof sheet.abilities.dex.score === 'number' ? sheet.abilities.dex.score as number : 10
+                  const dexMod = abilityModifier(dexScore)
+                  let dexBonus = 0
+                  if (sheet.armorType === 'light' || sheet.armorType === 'none') dexBonus = dexMod
+                  else if (sheet.armorType === 'medium') dexBonus = Math.min(dexMod, 2)
+                  else if (sheet.armorType === 'heavy') dexBonus = 0
+                  const shieldBonus = sheet.shieldEquipped ? 2 : 0
+                  return `Base ${baseNum} + Dex ${signed(dexBonus)}${shieldBonus ? ` + Shield ${signed(shieldBonus)}` : ''} = ${baseNum + dexBonus + shieldBonus}`
+                })()}
+              >
+                {(() => {
+                  const base = parseInt(sheet.baseAC, 10)
+                  const baseNum = Number.isNaN(base) ? 10 : base
+                  const dexScore = typeof sheet.abilities.dex.score === 'number' ? sheet.abilities.dex.score as number : 10
+                  const dexMod = abilityModifier(dexScore)
+                  let dexBonus = 0
+                  if (sheet.armorType === 'light' || sheet.armorType === 'none') dexBonus = dexMod
+                  else if (sheet.armorType === 'medium') dexBonus = Math.min(dexMod, 2)
+                  else if (sheet.armorType === 'heavy') dexBonus = 0
+                  const shieldBonus = sheet.shieldEquipped ? 2 : 0
+                  return baseNum + dexBonus + shieldBonus
+                })()}
+              </div>
+              <div className="sheet-label mt-0.5">BASE</div>
+              <input
+                type="text"
+                value={sheet.baseAC}
+                onChange={(e) => setField('baseAC', e.target.value)}
+                className="w-10 bg-transparent border-0 border-b outline-none text-center text-xs font-bold"
+                style={{ borderColor: 'var(--rule)', color: 'var(--ink-soft)' }}
+                aria-label="Base AC"
+                placeholder="10"
+              />
+            </div>
+
+            {/* Armor type selector + shield toggle (next to shield) */}
+            <div className="flex flex-col gap-1 pt-1">
+              <div className="sheet-label">ARMOR</div>
+              <select
+                value={sheet.armorType}
+                onChange={(e) => setField('armorType', e.target.value)}
+                className="text-[10px] font-bold bg-transparent border outline-none cursor-pointer px-1 py-0.5"
+                style={{ borderColor: 'var(--rule)', color: 'var(--ink)' }}
+                aria-label="Armor type"
+                title="Light: full Dex · Medium: max +2 Dex · Heavy: no Dex bonus"
+              >
+                <option value="none" style={{ color: '#000' }}>None</option>
+                <option value="light" style={{ color: '#000' }}>Light</option>
+                <option value="medium" style={{ color: '#000' }}>Medium</option>
+                <option value="heavy" style={{ color: '#000' }}>Heavy</option>
+              </select>
+              <button
+                type="button"
+                onClick={() => setField('shieldEquipped', !sheet.shieldEquipped)}
+                className="text-[9px] font-bold uppercase tracking-wider px-1 py-0.5 border transition-colors"
+                style={{
+                  borderColor: sheet.shieldEquipped ? 'var(--gold)' : 'var(--rule-light)',
+                  color: sheet.shieldEquipped ? 'var(--gold)' : 'var(--ink-faint)',
+                  backgroundColor: sheet.shieldEquipped ? 'rgba(212, 169, 73, 0.12)' : 'transparent',
+                }}
+                aria-pressed={sheet.shieldEquipped}
+                title="Shield: +2 AC when equipped"
+              >
+                Shield {sheet.shieldEquipped ? '+2' : 'Off'}
+              </button>
+            </div>
           </div>
         </div>
 
