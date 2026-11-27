@@ -210,7 +210,7 @@ function BladesingingToggle() {
   return (
     <ToggleRow
       label="Bladesinging"
-      description="Wizard Bladesinger subclass: can use Bladesong (uses = Proficiency Bonus). While active: +10 speed and +INT mod to AC. Tracker appears on Page 1."
+      description="Wizard Bladesinger subclass: can use Bladesong (uses = INT modifier). While active: +10 speed and +INT mod to AC. Tracker appears on Page 1."
       active={active}
       onToggle={toggle}
       icon={<Sword className="w-4 h-4" />}

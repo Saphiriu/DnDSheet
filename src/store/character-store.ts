@@ -393,16 +393,12 @@ export const useCharacter = create<CharacterStore>()(
           // Deactivating doesn't refund the use.
           const wasActive = state.sheet.bladesongActive
           const willActivate = !wasActive
-          const level = typeof state.sheet.level === 'number' ? state.sheet.level : 1
-          // Uses per long rest = proficiency bonus
-          const prof = (() => {
-            if (level >= 17) return 6
-            if (level >= 13) return 5
-            if (level >= 9) return 4
-            if (level >= 5) return 3
-            return 2
-          })()
-          const maxUses = prof
+          // Uses per long rest = INT modifier (minimum 1).
+          const intScore = typeof state.sheet.abilities.int.score === 'number'
+            ? state.sheet.abilities.int.score as number
+            : 10
+          const intMod = Math.floor((intScore - 10) / 2)
+          const maxUses = Math.max(1, intMod)
           const used = state.sheet.bladesongUsesUsed
           // Only allow activation if uses remain
           if (willActivate && used >= maxUses) {

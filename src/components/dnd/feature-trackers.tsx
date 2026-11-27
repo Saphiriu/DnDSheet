@@ -189,15 +189,13 @@ export function BladesongTracker() {
   if (!sheet.bladesinging) return null
 
   const level = typeof sheet.level === 'number' ? sheet.level : 1
-  const prof = proficiencyBonusByLevel(level)
-  const maxUses = prof
+  // Bladesong uses per Long Rest = INT modifier (minimum 1).
+  const intScore = typeof sheet.abilities.int.score === 'number' ? sheet.abilities.int.score as number : 10
+  const intMod = abilityModifier(intScore)
+  const maxUses = Math.max(1, intMod)
   const used = sheet.bladesongUsesUsed
   const remaining = Math.max(0, maxUses - used)
   const active = sheet.bladesongActive
-
-  // INT modifier for display
-  const intScore = typeof sheet.abilities.int.score === 'number' ? sheet.abilities.int.score as number : 10
-  const intMod = abilityModifier(intScore)
 
   return (
     <div
@@ -216,7 +214,7 @@ export function BladesongTracker() {
           BLADESONG
         </div>
         <div className="text-[10px]" style={{ color: 'var(--ink-faint)' }}>
-          Bladesinger · {maxUses} uses per Long Rest (PB {signed(prof)})
+          Bladesinger · {maxUses} uses per Long Rest (INT mod {signed(intMod)})
           {active && ` · ACTIVE: +10 speed, +${intMod > 0 ? '+' : ''}${intMod} AC (INT mod)`}
         </div>
       </div>
