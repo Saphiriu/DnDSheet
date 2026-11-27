@@ -2,25 +2,26 @@
 
 import { useCharacter } from '@/store/character-store'
 import { ARMOR_TYPES, type ArmorType } from '@/lib/dnd'
-import { Star, Sparkles, Zap } from 'lucide-react'
+import { Star } from 'lucide-react'
 
 /**
- * Bottom of page 1: Heroic Inspiration badge + Jack of All Trades toggle +
- * Alert feat toggle + Equipment Training & Proficiencies (armor / weapons / tools).
+ * Bottom of page 1: Heroic Inspiration badge + Equipment Training &
+ * Proficiencies (armor / weapons / tools).
+ *
+ * (Alert feat, Jack of All Trades, Lucky, Arcane Recovery, and Bladesinging
+ * toggles have been moved to Page 4 · Toggles.)
  */
 export function ProficienciesRow() {
   const sheet = useCharacter((s) => s.sheet)
   const setField = useCharacter((s) => s.setField)
   const toggleArmorTraining = useCharacter((s) => s.toggleArmorTraining)
   const toggleHeroic = useCharacter((s) => s.toggleHeroicInspiration)
-  const toggleJoAT = useCharacter((s) => s.toggleJackOfAllTrades)
-  const toggleAlert = useCharacter((s) => s.toggleAlertFeat)
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-2">
-      {/* Left column: Heroic Inspiration shield + JoAT toggle + Alert feat toggle
-          (each in separate panels so the shield's pointed-bottom clip-path
-          doesn't clip the buttons below it) */}
+      {/* Left column: Heroic Inspiration shield only.
+          (JoAT, Alert, Lucky, Arcane Recovery, Bladesinging toggles
+          are now on Page 4 · Toggles.) */}
       <div className="flex flex-col gap-2">
         <div className="sheet-shield p-2 flex flex-col items-center justify-start">
           <div className="sheet-label">HEROIC INSPIRATION</div>
@@ -32,56 +33,6 @@ export function ProficienciesRow() {
             aria-label="Toggle heroic inspiration"
           >
             <Star className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Jack of All Trades toggle — separate panel so it's never clipped */}
-        <div className="sheet-panel p-1.5 flex items-stretch">
-          <button
-            type="button"
-            onClick={toggleJoAT}
-            className="w-full flex items-center gap-2 py-1 px-1.5 border text-[10px] font-bold uppercase tracking-wider"
-            style={{
-              borderColor: sheet.jackOfAllTrades ? 'var(--gold)' : 'var(--rule-light)',
-              color: sheet.jackOfAllTrades ? 'var(--ink)' : 'var(--ink-faint)',
-              backgroundColor: sheet.jackOfAllTrades
-                ? 'rgba(212, 169, 73, 0.15)'
-                : 'transparent',
-            }}
-            aria-pressed={sheet.jackOfAllTrades}
-            aria-label="Toggle Jack of All Trades (+1 to non-proficient skill checks)"
-            title="Jack of All Trades — Bard level-2 feature: +1 to skill checks you are not proficient in (does not apply to saving throws)"
-          >
-            <Sparkles className="w-4 h-4 flex-shrink-0" />
-            <span className="text-[9px] leading-tight text-left">
-              Jack of All Trades
-              <span className="block font-normal opacity-80">+1 to non-proficient skills</span>
-            </span>
-          </button>
-        </div>
-
-        {/* Alert feat toggle — adds proficiency bonus to initiative */}
-        <div className="sheet-panel p-1.5 flex items-stretch">
-          <button
-            type="button"
-            onClick={toggleAlert}
-            className="w-full flex items-center gap-2 py-1 px-1.5 border text-[10px] font-bold uppercase tracking-wider"
-            style={{
-              borderColor: sheet.alertFeat ? 'var(--blood)' : 'var(--rule-light)',
-              color: sheet.alertFeat ? 'var(--ink)' : 'var(--ink-faint)',
-              backgroundColor: sheet.alertFeat
-                ? 'rgba(212, 69, 63, 0.18)'
-                : 'transparent',
-            }}
-            aria-pressed={sheet.alertFeat}
-            aria-label="Toggle Alert feat (adds proficiency bonus to initiative)"
-            title="Alert feat — adds your proficiency bonus to initiative rolls"
-          >
-            <Zap className="w-4 h-4 flex-shrink-0" />
-            <span className="text-[9px] leading-tight text-left">
-              Alert
-              <span className="block font-normal opacity-80">+ PB to initiative</span>
-            </span>
           </button>
         </div>
       </div>

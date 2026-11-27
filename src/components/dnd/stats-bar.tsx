@@ -37,6 +37,10 @@ export function StatsBar() {
   // Initiative = DEX modifier + (proficiency bonus if Alert feat is active).
   const initiative = dexMod + (sheet.alertFeat ? prof : 0)
 
+  // Speed = base speed + 10 if Bladesong is active.
+  const baseSpeed = parseInt(sheet.speed, 10)
+  const speed = (Number.isNaN(baseSpeed) ? 30 : baseSpeed) + (sheet.bladesongActive ? 10 : 0)
+
   // Read-only derived cells
   const derivedCells: { label: string; value: string; title: string }[] = [
     { label: 'PROFICIENCY BONUS', value: signed(prof), title: 'Auto-derived from level' },
@@ -50,9 +54,17 @@ export function StatsBar() {
     { label: 'PASSIVE PERCEPTION', value: String(pp), title: '10 + WIS mod + (PB if Perception proficient)' },
   ]
 
-  // Editable cells
-  const editableCells: { label: string; value: string; onChange: (v: string) => void }[] = [
-    { label: 'SPEED', value: sheet.speed, onChange: (v) => setField('speed', v) },
+  // Editable cells (Speed gets +10 when Bladesong is active, shown as read-only display)
+  const editableCells: { label: string; value: string; onChange: (v: string) => void; title?: string; readOnly?: boolean }[] = [
+    {
+      label: 'SPEED',
+      value: String(speed),
+      onChange: (v) => setField('speed', v),
+      title: sheet.bladesongActive
+        ? `Base ${sheet.speed || 30} + Bladesong +10 = ${speed}`
+        : undefined,
+      readOnly: sheet.bladesongActive,
+    },
     { label: 'SIZE', value: sheet.size, onChange: (v) => setField('size', v) },
   ]
 
@@ -80,14 +92,25 @@ export function StatsBar() {
           className="sheet-panel flex flex-col items-center justify-center py-1.5 px-1"
         >
           <div className="sheet-label">{c.label}</div>
-          <input
-            type="text"
-            value={c.value}
-            onChange={(e) => c.onChange(e.target.value)}
-            className="w-full bg-transparent border-0 outline-none text-center text-base font-extrabold mt-0.5"
-            style={{ color: 'var(--ink)' }}
-            aria-label={c.label}
-          />
+          {c.readOnly ? (
+            <div
+              className="text-base font-extrabold mt-0.5"
+              style={{ color: 'var(--gold)' }}
+              aria-label={c.label}
+              title={c.title}
+            >
+              {c.value}
+            </div>
+          ) : (
+            <input
+              type="text"
+              value={c.value}
+              onChange={(e) => c.onChange(e.target.value)}
+              className="w-full bg-transparent border-0 outline-none text-center text-base font-extrabold mt-0.5"
+              style={{ color: 'var(--ink)' }}
+              aria-label={c.label}
+            />
+          )}
         </div>
       ))}
     </div>

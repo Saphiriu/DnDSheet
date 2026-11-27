@@ -12,7 +12,7 @@ import { SpellcastingHeader } from '@/components/dnd/spellcasting-header'
 import { SpellsTable } from '@/components/dnd/spells-table'
 import { CharacterSidebar } from '@/components/dnd/character-sidebar'
 import { TogglesPage } from '@/components/dnd/toggles-page'
-import { LuckyTracker, ArcaneRecoveryTracker } from '@/components/dnd/feature-trackers'
+import { LuckyTracker, ArcaneRecoveryTracker, BladesongTracker } from '@/components/dnd/feature-trackers'
 import { useCharacter } from '@/store/character-store'
 
 export default function Home() {
@@ -123,9 +123,10 @@ function Page1() {
     <div className="flex flex-col gap-2">
       <CombatHeader />
       <StatsBar />
-      {/* Lucky / Arcane Recovery trackers only show if the feature is toggled on */}
+      {/* Lucky / Arcane Recovery / Bladesong trackers only show if the feature is toggled on */}
       <LuckyTracker />
       <ArcaneRecoveryTracker />
+      <BladesongTracker />
       <div className="grid grid-cols-1 md:grid-cols-[minmax(420px,40%)_1fr] gap-2">
         <AbilityGrid />
         <FeaturesColumn />

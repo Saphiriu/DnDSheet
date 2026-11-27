@@ -1,8 +1,8 @@
 'use client'
 
 import { useCharacter } from '@/store/character-store'
-import { proficiencyBonusByLevel, signed } from '@/lib/dnd'
-import { Clover, RefreshCw, Plus, Minus } from 'lucide-react'
+import { proficiencyBonusByLevel, abilityModifier, signed } from '@/lib/dnd'
+import { Clover, RefreshCw, Plus, Minus, Sword } from 'lucide-react'
 
 /**
  * Lucky feat tracker — shows on Page 1 only when the Lucky feat is toggled on
@@ -56,7 +56,8 @@ export function LuckyTracker() {
         })}
       </div>
 
-      {/* +/- buttons and counter */}
+      {/* +/- buttons and counter.
+          + adds a point (regain), - removes a point (spend). */}
       <div className="flex items-center gap-1">
         <button
           type="button"
@@ -69,9 +70,10 @@ export function LuckyTracker() {
             opacity: used <= 0 ? 0.3 : 1,
             cursor: used <= 0 ? 'not-allowed' : 'pointer',
           }}
-          aria-label="Spend a luck point"
+          aria-label="Regain a luck point (un-spend)"
+          title="Regain a luck point"
         >
-          <Minus className="w-3 h-3" />
+          <Plus className="w-3 h-3" />
         </button>
         <span
           className="text-sm font-bold w-12 text-center"
@@ -90,9 +92,10 @@ export function LuckyTracker() {
             opacity: remaining <= 0 ? 0.3 : 1,
             cursor: remaining <= 0 ? 'not-allowed' : 'pointer',
           }}
-          aria-label="Regain a luck point"
+          aria-label="Spend a luck point"
+          title="Spend a luck point"
         >
-          <Plus className="w-3 h-3" />
+          <Minus className="w-3 h-3" />
         </button>
       </div>
 
@@ -165,6 +168,111 @@ export function ArcaneRecoveryTracker() {
         <span className="text-xs font-bold uppercase tracking-wider">
           {used ? 'Used' : 'Available'}
         </span>
+      </button>
+    </div>
+  )
+}
+
+/**
+ * Bladesong tracker — shows on Page 1 only when Bladesinging is toggled on
+ * (from Page 4 · Toggles, Wizard category). Displays uses (equal to PB) and
+ * an Activate/Deactivate button. When active:
+ *   - Speed +10
+ *   - AC + INT modifier
+ * Uses are consumed on activation (not on deactivation). Resets on Long Rest.
+ */
+export function BladesongTracker() {
+  const sheet = useCharacter((s) => s.sheet)
+  const toggleActive = useCharacter((s) => s.toggleBladesongActive)
+  const setUsesUsed = useCharacter((s) => s.setBladesongUsesUsed)
+
+  if (!sheet.bladesinging) return null
+
+  const level = typeof sheet.level === 'number' ? sheet.level : 1
+  const prof = proficiencyBonusByLevel(level)
+  const maxUses = prof
+  const used = sheet.bladesongUsesUsed
+  const remaining = Math.max(0, maxUses - used)
+  const active = sheet.bladesongActive
+
+  // INT modifier for display
+  const intScore = typeof sheet.abilities.int.score === 'number' ? sheet.abilities.int.score as number : 10
+  const intMod = abilityModifier(intScore)
+
+  return (
+    <div
+      className="sheet-panel p-2 flex items-center gap-3"
+      style={{
+        borderColor: active ? 'var(--gold)' : 'var(--rule)',
+        boxShadow: active ? '0 0 12px rgba(212, 169, 73, 0.3)' : 'none',
+      }}
+    >
+      <Sword
+        className={`w-5 h-5 flex-shrink-0 ${active ? 'animate-pulse' : ''}`}
+        style={{ color: active ? 'var(--gold)' : 'var(--ink-faint)' }}
+      />
+      <div className="flex-1">
+        <div className="sheet-label-lg" style={{ color: 'var(--ink)' }}>
+          BLADESONG
+        </div>
+        <div className="text-[10px]" style={{ color: 'var(--ink-faint)' }}>
+          Bladesinger · {maxUses} uses per Long Rest (PB {signed(prof)})
+          {active && ` · ACTIVE: +10 speed, +${intMod > 0 ? '+' : ''}${intMod} AC (INT mod)`}
+        </div>
+      </div>
+
+      {/* Use dots */}
+      <div className="flex items-center gap-1">
+        {Array.from({ length: maxUses }, (_, i) => {
+          const isAvailable = i < remaining
+          return (
+            <div
+              key={i}
+              className="w-4 h-4 rounded-full border-2 transition-colors"
+              style={{
+                borderColor: 'var(--gold)',
+                backgroundColor: isAvailable ? 'var(--gold)' : 'transparent',
+                boxShadow: isAvailable ? '0 0 6px rgba(212, 169, 73, 0.5)' : 'none',
+              }}
+              title={isAvailable ? `Use ${i + 1} — available` : `Use ${i + 1} — spent`}
+            />
+          )
+        })}
+      </div>
+
+      {/* Activate/Deactivate button */}
+      <button
+        type="button"
+        onClick={toggleActive}
+        disabled={!active && remaining <= 0}
+        className="flex items-center gap-1 py-1.5 px-3 border transition-colors"
+        style={{
+          borderColor: active ? 'var(--gold)' : 'var(--rule-light)',
+          color: active ? 'var(--parchment)' : 'var(--gold)',
+          backgroundColor: active ? 'var(--gold)' : 'rgba(212, 169, 73, 0.10)',
+          opacity: (!active && remaining <= 0) ? 0.3 : 1,
+          cursor: (!active && remaining <= 0) ? 'not-allowed' : 'pointer',
+        }}
+        aria-pressed={active}
+        title={active ? 'Deactivate Bladesong' : remaining > 0 ? 'Activate Bladesong (+10 speed, +INT mod to AC)' : 'No uses remaining'}
+      >
+        <span className="text-xs font-bold uppercase tracking-wider">
+          {active ? 'Active' : remaining > 0 ? 'Activate' : 'No Uses'}
+        </span>
+      </button>
+
+      {/* Long rest reset */}
+      <button
+        type="button"
+        onClick={() => { setUsesUsed(0); if (active) toggleActive() }}
+        className="text-[9px] uppercase font-bold tracking-wider px-2 py-1 border"
+        style={{
+          borderColor: 'var(--rule-light)',
+          color: 'var(--ink-faint)',
+        }}
+        title="Reset uses on Long Rest"
+      >
+        Long Rest
       </button>
     </div>
   )

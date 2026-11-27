@@ -2,7 +2,7 @@
 
 import { useCharacter } from '@/store/character-store'
 import {
-  Sparkles, Zap, Clover, Wand2, RefreshCw, Star,
+  Sparkles, Zap, Clover, Wand2, RefreshCw, Star, Sword,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -26,6 +26,7 @@ export function TogglesPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <ToggleCategory title="Wizard" icon={<Wand2 className="w-5 h-5" />}>
           <ArcaneRecoveryToggle />
+          <BladesingingToggle />
         </ToggleCategory>
 
         <ToggleCategory title="Bard" icon={<Sparkles className="w-5 h-5" />}>
@@ -198,6 +199,21 @@ function HeroicInspirationToggle() {
       active={active}
       onToggle={toggle}
       icon={<Star className="w-4 h-4" />}
+      color="var(--gold)"
+    />
+  )
+}
+
+function BladesingingToggle() {
+  const active = useCharacter((s) => s.sheet.bladesinging)
+  const toggle = useCharacter((s) => s.toggleBladesinging)
+  return (
+    <ToggleRow
+      label="Bladesinging"
+      description="Wizard Bladesinger subclass: can use Bladesong (uses = Proficiency Bonus). While active: +10 speed and +INT mod to AC. Tracker appears on Page 1."
+      active={active}
+      onToggle={toggle}
+      icon={<Sword className="w-4 h-4" />}
       color="var(--gold)"
     />
   )

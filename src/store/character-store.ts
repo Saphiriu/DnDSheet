@@ -77,6 +77,9 @@ interface CharacterStore {
   setLuckyPointsUsed: (n: number) => void
   toggleArcaneRecovery: () => void
   toggleArcaneRecoveryUsed: () => void
+  toggleBladesinging: () => void
+  setBladesongUsesUsed: (n: number) => void
+  toggleBladesongActive: () => void
 
   // Spell prepared/spellbook toggle
   toggleSpellPrepared: (id: string) => void
@@ -366,6 +369,54 @@ export const useCharacter = create<CharacterStore>()(
           },
         })),
 
+      toggleBladesinging: () =>
+        set((state) => ({
+          sheet: {
+            ...state.sheet,
+            bladesinging: !state.sheet.bladesinging,
+            bladesongUsesUsed: 0,
+            bladesongActive: false,
+          },
+        })),
+
+      setBladesongUsesUsed: (n) =>
+        set((state) => ({
+          sheet: {
+            ...state.sheet,
+            bladesongUsesUsed: Math.max(0, n),
+          },
+        })),
+
+      toggleBladesongActive: () =>
+        set((state) => {
+          // Activating Bladesong costs a use (if not already active).
+          // Deactivating doesn't refund the use.
+          const wasActive = state.sheet.bladesongActive
+          const willActivate = !wasActive
+          const level = typeof state.sheet.level === 'number' ? state.sheet.level : 1
+          // Uses per long rest = proficiency bonus
+          const prof = (() => {
+            if (level >= 17) return 6
+            if (level >= 13) return 5
+            if (level >= 9) return 4
+            if (level >= 5) return 3
+            return 2
+          })()
+          const maxUses = prof
+          const used = state.sheet.bladesongUsesUsed
+          // Only allow activation if uses remain
+          if (willActivate && used >= maxUses) {
+            return state // can't activate — no uses left
+          }
+          return {
+            sheet: {
+              ...state.sheet,
+              bladesongActive: willActivate,
+              bladesongUsesUsed: willActivate ? used + 1 : used,
+            },
+          }
+        }),
+
       toggleSpellPrepared: (id) =>
         set((state) => ({
           sheet: {
@@ -387,7 +438,7 @@ export const useCharacter = create<CharacterStore>()(
       setSavedId: (id) => set({ savedCharId: id }),
     }),
     {
-      name: 'dnd-character-sheet-v11',
+      name: 'dnd-character-sheet-v12',
       partialize: (s) => ({ sheet: s.sheet, savedCharId: s.savedCharId }),
     }
   )

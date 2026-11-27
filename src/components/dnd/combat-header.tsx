@@ -110,7 +110,15 @@ export function CombatHeader() {
                   else if (sheet.armorType === 'medium') dexBonus = Math.min(dexMod, 2)
                   else if (sheet.armorType === 'heavy') dexBonus = 0
                   const shieldBonus = sheet.shieldEquipped ? 2 : 0
-                  return `Base ${baseNum} + Dex ${signed(dexBonus)}${shieldBonus ? ` + Shield ${signed(shieldBonus)}` : ''} = ${baseNum + dexBonus + shieldBonus}`
+                  const bladesongBonus = sheet.bladesongActive
+                    ? abilityModifier(typeof sheet.abilities.int.score === 'number' ? sheet.abilities.int.score as number : 10)
+                    : 0
+                  const total = baseNum + dexBonus + shieldBonus + bladesongBonus
+                  let parts = `Base ${baseNum} + Dex ${signed(dexBonus)}`
+                  if (shieldBonus) parts += ` + Shield ${signed(shieldBonus)}`
+                  if (bladesongBonus) parts += ` + Bladesong ${signed(bladesongBonus)}`
+                  parts += ` = ${total}`
+                  return parts
                 })()}
               >
                 {(() => {
@@ -123,7 +131,10 @@ export function CombatHeader() {
                   else if (sheet.armorType === 'medium') dexBonus = Math.min(dexMod, 2)
                   else if (sheet.armorType === 'heavy') dexBonus = 0
                   const shieldBonus = sheet.shieldEquipped ? 2 : 0
-                  return baseNum + dexBonus + shieldBonus
+                  const bladesongBonus = sheet.bladesongActive
+                    ? abilityModifier(typeof sheet.abilities.int.score === 'number' ? sheet.abilities.int.score as number : 10)
+                    : 0
+                  return baseNum + dexBonus + shieldBonus + bladesongBonus
                 })()}
               </div>
               <div className="sheet-label mt-0.5">BASE</div>

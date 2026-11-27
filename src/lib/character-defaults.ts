@@ -106,6 +106,9 @@ export interface CharacterSheet {
   luckyPointsUsed: number // how many Luck Points have been spent since last long rest
   arcaneRecovery: boolean // Wizard level-1 feature: recover spell slots on short rest
   arcaneRecoveryUsed: boolean // whether Arcane Recovery has been used since last long rest
+  bladesinging: boolean // Wizard Bladesinger subclass: can use Bladesong
+  bladesongUsesUsed: number // how many Bladesong uses have been used since last long rest
+  bladesongActive: boolean // whether Bladesong is currently active (+10 speed, +INT mod to AC)
 
   // Spellcasting — spellcasting ability is chosen; modifier / save DC / attack
   // bonus are all auto-derived at render time.
@@ -211,6 +214,9 @@ export function defaultCharacter(): CharacterSheet {
     luckyPointsUsed: 0,
     arcaneRecovery: true,
     arcaneRecoveryUsed: false,
+    bladesinging: true, // Javier is a Bladesinger
+    bladesongUsesUsed: 0,
+    bladesongActive: false,
 
     spellcastingAbility: 'Intelligence',
     spellSlots: [
@@ -436,6 +442,9 @@ export function blankCharacter(): CharacterSheet {
     luckyPointsUsed: 0,
     arcaneRecovery: false,
     arcaneRecoveryUsed: false,
+    bladesinging: false,
+    bladesongUsesUsed: 0,
+    bladesongActive: false,
     spellcastingAbility: '',
     spellSlots: [
       { total: 2, expended: 0 }, { total: 0, expended: 0 }, { total: 0, expended: 0 },
